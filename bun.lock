@@ -72,7 +72,7 @@
       "name": "@projectors/site",
       "dependencies": {
         "@ai-sdk/openai": "catalog:",
-        "@convex-dev/auth": "0.0.95",
+        "@convex-dev/auth": "0.0.99",
         "@convex-dev/rate-limiter": "0.3.2",
         "@projectors/aisdk-executor": "workspace:*",
         "@projectors/core": "workspace:*",
@@ -99,11 +99,11 @@
     },
     "packages/aisdk-executor": {
       "name": "@projectors/aisdk-executor",
-      "version": "0.0.0",
+      "version": "0.0.5",
       "dependencies": {
         "@ai-sdk/anthropic": "catalog:",
         "@ai-sdk/openai": "catalog:",
-        "@projectors/core": "workspace:*",
+        "@projectors/core": "workspace:0.0.5",
         "ai": "catalog:",
         "zod": "catalog:",
       },
@@ -142,13 +142,13 @@
     },
     "packages/projector": {
       "name": "@projectors/core",
-      "version": "0.0.2",
+      "version": "0.0.5",
       "dependencies": {
         "@cfworker/json-schema": "^4.1.1",
         "@standard-schema/spec": "^1.1.0",
       },
       "devDependencies": {
-        "@projectors/aisdk-executor": "workspace:*",
+        "@projectors/aisdk-executor": "workspace:0.0.5",
         "@projectors/livekit-realtime-executor": "workspace:*",
         "@types/bun": "latest",
         "vitest": "^4.0.17",
@@ -227,7 +227,7 @@
 
     "@cfworker/json-schema": ["@cfworker/json-schema@4.1.1", "", {}, "sha512-gAmrUZSGtKc3AiBL71iNWxDsyUC5uMaKKGdvzYsBoTW/xi42JQHl7eKV2OYzCUqvc+D2RCcf7EXY2iCyFIk6og=="],
 
-    "@convex-dev/auth": ["@convex-dev/auth@0.0.95", "", { "dependencies": { "@oslojs/crypto": "^1.0.1", "@oslojs/encoding": "^1.1.0", "cookie": "^1.0.1", "is-network-error": "^1.1.0", "jose": "^5.2.2", "jwt-decode": "^4.0.0", "lucia": "^3.2.0", "oauth4webapi": "^3.1.2", "path-to-regexp": "^6.3.0", "server-only": "^0.0.1" }, "peerDependencies": { "@auth/core": "^0.41.1", "convex": "^1.17.0", "react": "^18.2.0 || ^19.0.0-0" }, "optionalPeers": ["react"], "bin": { "auth": "dist/bin.cjs" } }, "sha512-LgUujfXRm7FcdYpTozjn0MHdVFxaxvZdWVFOQEkrL4AkY+k/8E8B4EFjJOG9S8Pq6QWfLJ8MCObeMJg0hAfKzA=="],
+    "@convex-dev/auth": ["@convex-dev/auth@0.0.99", "", { "dependencies": { "@oslojs/crypto": "^1.0.1", "@oslojs/encoding": "^1.1.0", "cookie": "^1.0.1", "is-network-error": "^1.1.0", "jose": "^5.2.2", "jwt-decode": "^4.0.0", "lucia": "^3.2.0", "oauth4webapi": "^3.1.2", "path-to-regexp": "^6.3.0", "server-only": "^0.0.1" }, "peerDependencies": { "@auth/core": "^0.41.1", "convex": "^1.17.0", "react": "^18.2.0 || ^19.0.0-0" }, "optionalPeers": ["react"], "bin": { "auth": "dist/bin.cjs" } }, "sha512-0K4SZd7mfL8cp7IKbgglrchdFkQk4Etw08egKtuljCo8GHWCXB5gNJ32Jee2i1GtWujS86eJn0WFMMMsTnJ5SA=="],
 
     "@convex-dev/rate-limiter": ["@convex-dev/rate-limiter@0.3.2", "", { "peerDependencies": { "convex": "^1.24.8", "react": "^18.2.0 || ^19.0.0" }, "optionalPeers": ["react"] }, "sha512-+oBPsBfFbzdxiF/9XaaTQmVnvDlvEfg/c69/v8LxTbw4VLuiflIKlfnPQL8OS0azXQQ11hcPWHmU8ytFmHKDXA=="],
 
