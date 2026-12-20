@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Projector v2 · An open proposal</title>
+<style>
+:root{color-scheme:light dark;--fg:var(--foreground,light-dark(#15151d,#f2f2f6));--paper:var(--background,light-dark(#fff,#17171c));--quiet:color-mix(in srgb,var(--fg) 70%,var(--paper));--line:color-mix(in srgb,var(--fg) 20%,var(--paper));--wash:color-mix(in srgb,var(--fg) 4.5%,var(--paper));--accentInk:light-dark(#6328bf,#c4a5ff);--teal:light-dark(#076951,#6de0c3);--rust:light-dark(#a2401b,#ffac82);--sans:var(--font-sans,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif);--mono:var(--font-mono,ui-monospace,"SFMono-Regular",Consolas,monospace);--radius-sm:9px}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.54 var(--sans);color:var(--fg)}
+main{width:min(1060px,96%);margin:auto}
+a{color:var(--accentInk);text-underline-offset:3px}
+button{font:inherit;background:none;border:0;color:inherit;padding:0;cursor:pointer;text-align:left}
+button:disabled{opacity:.45;cursor:default}
+:is(button,a,summary):focus-visible{outline:3px solid var(--accentInk);outline-offset:3px}
+header,footer,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+header{padding:21px 0 17px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:21px;letter-spacing:-.045em}
+.brand svg{width:33px;height:33px}
+.brand b{font:600 13px var(--mono);border:1px solid var(--line);padding:3px 6px;border-radius:5px;letter-spacing:0}
+header a,footer,footer a{color:var(--quiet);font-size:13px}
+nav{display:flex;gap:clamp(12px,3vw,40px);border-block:1px solid var(--line)}
+nav button{padding:12px 0;font-size:14px;font-weight:580;color:var(--quiet);position:relative}
+nav button[aria-pressed=true]{color:var(--accentInk)}
+nav button[aria-pressed=true]::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:currentColor}
+h1,h2,h3,p,pre,figure,ol{margin:0}
+h1,h2,h3{line-height:1.13;letter-spacing:-.038em;text-wrap:balance}
+h1{font-size:clamp(32px,5.6vw,57px);max-width:23ch;font-weight:710}
+h2{font-size:clamp(22px,3vw,31px);margin:35px 0 14px}
+h3{font-size:19px;letter-spacing:-.025em}
+p{max-width:76ch}
+p+p,h3+p{margin-top:9px}
+.lead{font-size:clamp(16px,2.05vw,20px);max-width:69ch;line-height:1.48;margin-top:13px;color:var(--quiet)}
+.eyebrow,.label,.tag{font:600 11px/1.42 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--quiet)}
+.eyebrow{color:var(--accentInk);margin:34px 0 10px}
+.label{display:block;margin-bottom:9px}
+.small,small{font-size:14px;color:var(--quiet);line-height:1.48}
+.tag{display:inline-block;padding:5px 8px;border-radius:5px;color:var(--accentInk);background:color-mix(in srgb,currentColor 9%,var(--paper));font-size:10px}
+.good{color:var(--teal)}.warn{color:var(--rust)}
+.grid,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card,.inset,.demo{padding:19px;border-radius:13px;min-width:0}
+.card{border:1px solid var(--line)}
+.inset{background:var(--wash)}
+.demo{margin-top:22px;border:1.5px solid var(--fg);box-shadow:4px 4px 0 var(--line);padding:22px}
+.spacer{margin-top:17px}
+.btn,.primary,.switch button{display:inline-flex;align-items:center;justify-content:center;border-radius:7px;font:600 14px/1.38 var(--sans);padding:9px 14px;border:1px solid var(--line);min-height:38px}
+.primary{background:var(--fg);color:var(--paper);border-color:var(--fg)}
+.btn:hover:not(:disabled),.switch button:hover:not(:disabled){background:var(--wash);color:var(--accentInk)}
+.primary:hover:not(:disabled){background:var(--accentInk);color:var(--paper);border-color:var(--accentInk)}
+.switch{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 14px}
+.switch button{font-size:13px;padding:7px 11px;min-height:34px;color:var(--quiet)}
+.switch button[aria-pressed=true]{color:var(--accentInk);border-color:currentColor;background:color-mix(in srgb,currentColor 8%,var(--paper))}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:stretch;margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.art{display:grid;place-items:center;position:relative;padding:26px;min-height:270px;background-color:#e3e6eb;background-image:radial-gradient(#9da3af 0.7px,transparent .8px);background-size:12px 12px}
+.art svg{width:min(100%,196px);box-shadow:2px 3px 0 #fff,3px 4px 0 #9c9ca6,6px 9px 12px #22232b29;transform:rotate(-4deg)}
+.art .stub{position:absolute;right:10%;bottom:10%;transform:rotate(5deg);padding:6px 11px;background:#f9e690;color:#201c15;font:700 14px var(--mono);box-shadow:1px 2px 3px #16152625}
+.readout{padding:clamp(18px,3vw,35px);align-self:center;min-width:0}
+.readout h3{font-size:clamp(22px,3.1vw,32px);margin:16px 0 10px}
+.meter{display:flex;gap:5px;margin:18px 0}.meter i{height:4px;flex:1;border-radius:3px;background:var(--line)}.meter i.on{background:var(--accentInk)}
+.key{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.key span{color:var(--quiet)}.key strong{text-align:right}
+dl{display:grid;grid-template-columns:minmax(98px,23%) 1fr;margin:8px 0}
+dt,dd{font-size:15px;margin:0;padding:13px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+dt{font-weight:670;padding-right:12px}dd{color:var(--quiet)}
+code,pre,.mono{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+pre{font-size:12.5px;white-space:pre-wrap;padding:16px;background:var(--wash);border-radius:var(--radius-sm);line-height:1.56}
+.note{margin-top:22px;border-left:3px solid var(--accentInk);padding:2px 0 2px 16px}
+.note p{font-size:15px}
+footer{margin:34px 0 18px;border-top:1px solid var(--line);padding:17px 0}
+footer button{font-weight:630;color:var(--accentInk);font-size:14px}
+.timeline{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:9px;align-items:baseline;border-top:1px solid var(--line);padding:11px 0;width:100%;font-size:14px}
+.timeline .mono{color:var(--accentInk)}
+.card strong{font-weight:630}
+.card .number{font:650 26px var(--mono);color:var(--accentInk);margin-bottom:14px}
+.line{border-top:1px solid var(--line);padding:13px 0}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:630}details p,details pre{margin-top:11px}
+.fan{width:100%;max-width:620px;display:block;margin:12px auto 0}.fan text{fill:var(--fg);font:600 14px var(--mono)}.fan text.sub{fill:var(--quiet);font-size:12px}.fan .chosen{font-weight:800}.fan .faded{opacity:.48}
+.rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rail button{display:block;text-align:left;padding:16px;border:1px solid var(--line);border-radius:12px}
+.rail button:hover{border-color:var(--accentInk)}
+.rail span,.rail b{display:block}.rail b{margin:4px 0 6px;font-size:16px}
+.duo{border-top:3px solid var(--teal)}.duo+.duo{border-top-color:var(--accentInk)}
+@media(max-width:650px){.grid,.trio,.rail{grid-template-columns:1fr;gap:10px}nav{justify-content:space-between;gap:0}nav button{font-size:12px}header a{font-size:12px}.card,.demo,.inset{padding:15px}.switch button{font-size:12px;padding:7px 9px}.eyebrow{margin-top:23px}.readout{padding:16px}.art{padding:18px}.key{font-size:13px}.rail button{padding:12px 16px}}
+@media(max-width:520px){.spread{grid-template-columns:1fr}.art{min-height:150px}.art svg{width:99px}.art .stub{right:16%;bottom:14%;font-size:11px}nav{display:grid;grid-template-columns:repeat(12,1fr)}nav button{grid-column:span 3;text-align:center;padding:8px 0;font-size:12px}nav button:nth-child(n+5){grid-column:span 4}.timeline{grid-template-columns:54px minmax(0,1fr)}.timeline .tag{grid-column:2;justify-self:start}dt,dd{font-size:14px}.btn,.primary{padding:8px 10px;font-size:13px}main{width:96%}.brand{font-size:18px}.brand svg{width:28px;height:28px}.brand b{font-size:11px}header{padding:13px 0}h2{margin-top:27px}}
+@media print{nav,footer,button,.switch{display:none}.spread,.demo,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg viewBox="0 0 64 64" aria-hidden="true">
+<rect width="64" height="64" rx="14" fill="#0E1116"/>
+<polygon points="19,19 58,16 58,24" fill="#FF4D6D"/><polygon points="19,19 58,24 58,32" fill="#FFC53D"/><polygon points="19,19 58,32 58,40" fill="#3DDC97"/><polygon points="19,19 58,40 58,48" fill="#4D9FFF"/><polygon points="19,19 58,48 58,56" fill="#A78BFA"/><polygon points="8,8 28,12 12,28" fill="#1B2230" stroke="#E8ECF2" stroke-width="3" stroke-linejoin="round"/>
+</svg>Projector <b>v2</b></div>
+<a href="https://github.com/endograph/projector" target="_blank" rel="noopener">endograph/projector ↗</a>
+</header>
+<nav aria-label="Proposal sections" id="nav"></nav>
+<article id="page"></article>
+<footer><span>Open proposal · Illustrative scenarios</span><button id="next"></button></footer>
+<noscript>This interactive proposal needs JavaScript. The accompanying Markdown proposal can be read offline.</noscript>
+</main>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const names = ['Proposal','Activities','History','Views','Voice','Multiplayer','Questions']
+const routes = ['proposal','activities','history','views','voice','multiplayer','questions']
+const repo = 'https://github.com/endograph/projector/blob/314a032/'
+const tag = (text,style='') => `<span class="tag ${style}">${text}</span>`
+const intro = (label,title,body) => `<div class="eyebrow">${label}</div><h1>${title}</h1><p class="lead">${body}</p>`
+const note = (title,body) => `<div class="note"><p><b>${title}</b> ${body}</p></div>`
+const card = (label,title,body) => `<div class="card"><span class="label">${label}</span><h3>${title}</h3><p class="small">${body}</p></div>`
+const list = pairs => '<dl>'+pairs.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')+'</dl>'
+const fields = pairs => pairs.map(([k,v])=>`<div class="key"><span>${k}</span><strong>${v}</strong></div>`).join('')
+const choices = (opts,i,fn) => `<div class="switch">${opts.map((s,n)=>`<button aria-pressed="${n===i}" onclick="${fn}(${n})">${s}</button>`).join('')}</div>`
+const meter = (n,i) => `<div class="meter" aria-hidden="true">${Array.from({length:n},(_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>`
+const controls = (fn,n,i,next) => `<div class="row spacer"><button class="btn" ${i===0?'disabled':''} onclick="${fn}(${i-1})">← Back</button><button class="primary" onclick="${fn}(${(i+1)%n})">${i===n-1?'Start over':next+' →'}</button></div>`
+const link = (path,label) => `<a href="${repo+path}" target="_blank" rel="noopener">${label} ↗</a>`
+const poster = `<svg viewBox="0 0 220 300" role="img" aria-label="Ridge, a coral and violet mountain poster for a film weekend">
+<path fill="#fff5d4" d="M0 0h220v300H0z"/>
+<g fill="#19142c" font-family="Arial,sans-serif" font-weight="900">
+<text x="10" y="55" font-size="57" letter-spacing="-3" textLength="198" lengthAdjust="spacingAndGlyphs">RIDGE</text>
+<text x="13" y="72" font-size="9" letter-spacing="2">A FILM WEEKEND</text></g>
+<circle cx="150" cy="143" r="49" fill="#ff563c"/>
+<path d="M0 121L42 154 104 106 181 178 220 127V300H0" fill="#b19ffb"/>
+<path d="M0 174L73 112 162 211 220 166V300H0" fill="#6332c9"/>
+<path d="M0 220L54 162 112 200 170 153 220 191V300H0" fill="#251a51"/>
+<path d="M0 248L77 191 161 238 220 210V300H0" fill="#161425"/>
+<g fill="#fff5d4" font-family="monospace" font-weight="bold"><text x="13" y="266" font-size="20">08—10 AUG</text><text x="14" y="284" font-size="9" letter-spacing="1.4">OUTDOOR CINEMA / 03</text></g></svg>`
+const steps = [
+ ['Call · A','“How much for fifty?”','A designer asks for a price by phone. The voice worker starts a lookup for the current poster proof.',50,4,'In flight · 50','Edit in browser'],
+ ['Browser · B','Make that eighty.','The designer changes the quantity from another session. The edit commits while the call is still waiting for the first price.',80,5,'Old request · 50','Return old price'],
+ ['Call · A','The old price arrives.','The worker checks the revision. That price belongs to fifty copies. It cannot attach the result to the new order or present it as current.',80,5,'Superseded','Restart worker'],
+ ['Fresh executor','What survived?','The new worker sees the proof, eighty copies and the unanswered pricing question. It can refresh the price. It has no authority to print.',80,5,'Needs refresh','Fetch new price'],
+ ['Call · A','“Eighty copies cost $96.”','A matching quote is saved. The new program can explain the price and ask for approval. No one had to reconstruct the old worker.',80,6,'$96 · awaiting approval','']
+]
+function showStory(i) {
+ const [from,title,body,qty,rev,quote,next] = steps[i]
+ $('story').innerHTML = `<div class="art">${poster}<div class="stub">× ${qty} copies</div></div>
+ <div class="readout"><div class="row">${tag(from)}<small>${i+1} / 5</small></div><h3>${title}</h3><p class="small">${body}</p>
+ ${meter(5,i)}${fields([['Order P7','Revision '+rev],['Price',quote]])}${controls('showStory',5,i,next)}</div>`
+}
+function overview() {
+ $('page').innerHTML = intro('Open proposal / 01','What should survive a restart?','Projector gives people and models different views of the same application. Could we keep that idea while making less of the running program permanent?')+`
+ <div class="spread" id="story" aria-live="polite"></div>
+ <h2>Keep the commitments. Rebuild the context.</h2>
+ <p>A fresh executor can decide how to help from the current order, the conversation and verified receipts. It cannot invent an approval. A log explains what happened. Versioned activities hold the facts that govern what can happen next.</p>
+ <div class="rail spacer">${[['Activities','What needs state?','Change subjects without changing specialists.'],['History','Who can write?','Disconnect a reader while two sessions make progress.'],['Views','Who can act?','Compare the editor, voice model, phone and guest.']].map(([k,t,d],i)=>`<button onclick="go(${i+1})"><span class="label">${k} ↗</span><b>${t}</b><span class="small">${d}</span></button>`).join('')}</div>
+ <p class="spacer small"><button class="btn" onclick="go(5)">Try multiplayer →</button> &nbsp; Two travelers, two assistants and one itinerary.</p>
+ <h2>What would change in Projector?</h2>
+ ${list([['Keep','Typed commands and tools, the charter, computed parts, slots, layouts, inspectable projections and provider-specific executors.'],['Simplify','Replace stateful node trees and specialist transitions with plain skills and versioned activities. Let each session make its own decisions.'],['Reconsider','The current '+link('packages/projector/docs/durable-frame-log.md','frame log design')+' aims to reconstruct the same machine. This proposal lets a host preserve just enough to resume work safely. Exact replay would need extra evidence.']])}
+ ${note('The hard question.','If an application needs to fork yesterday’s machine, is that a stronger host option or a defining promise of Projector? Compare both approaches in the Questions section.')}`
+ showStory(0)
+}
+
+const checks = [
+ ['Investigate','“The colors look washed out.”','Open troubleshooting T2 for this proof. Ask whether the display is using its intended color profile.','Open','Check display profile',1,'Troubleshooting activity'],
+ ['Ask a question','“What does 170 gsm mean?”','A paper-guide skill explains the weight of the stock. It needs no saved instance. Both the investigation and the order stay open.','Open','Check display profile',1,'Paper skill'],
+ ['Resume','“The display profile is correct.”','A new executor reads T2, records the completed check and asks for a comparison against a physical proof.','Open','Compare physical proof',2,'Troubleshooting activity'],
+ ['Resolve','“The physical proof looks great.”','Record the resolution. The print order still needs its own approval. Resolving the color issue cannot authorize printing.','Resolved','None',3,'Troubleshooting activity']
+]
+function showCheck(i) {
+ const [_,q,d,status,next,rev,kind]=checks[i]
+ $('checkNav').innerHTML=choices(checks.map(s=>s[0]),i,'showCheck')
+ $('check').innerHTML=`<div class="grid"><div>${tag(kind)}<h3 class="spacer">${q}</h3><p class="small">${d}</p></div>
+ <div class="inset"><span class="label">T2 · Color issue</span>${fields([['Revision',rev],['Status',status],['Next',next],['Order P7','Unchanged']])}</div></div>
+ ${controls('showCheck',4,i,'Next execution')}`
+}
+function activities(){
+ $('page').innerHTML=intro('Authoring / 02','What needs its own state?','A skill can answer a question. An activity remembers progress that has to outlive the process. Try four fresh executions in the same conversation.')+`
+ <div id="checkNav"></div><div id="check" class="demo" aria-live="polite"></div>
+ <h2>Two definitions in one charter</h2>
+ <p>Keep the parts that developers can compose. Drop the need to enter, leave or recover a particular specialist. The names below are API sketches.</p>
+ <pre class="spacer">const paperGuide = skill({
+  key: "paperGuide",
+  parts: [paperInstructions, tool(lookupStock)],
+})
+
+const troubleshoot = activity({
+  key: "troubleshoot",
+  schemaVersion: 1,
+  state: diagnosticState,
+  commands: { recordCheck, resolve },
+  parts: [renderProgress, tool(suggestNextCheck)],
+})</pre>
+ <h2>What would be shared?</h2>
+ ${list([['Core','Typed definitions, command inputs, validation and projection of permitted state and actions.'],['Host','Caller identity, access control, command deduplication and atomic writes. Check the expected revision against the authoritative row.'],['Application','What counts as a failed check, when approval expires and which receipts can resolve an uncertain submission.']])}
+ <h2>When an action leaves the database</h2>
+ <div class="trio">${card('01 / Reserve','One winner','Bind approval to the proof, price and quantity. Save a pending request and its frame together before dispatch.')}${card('02 / Submit','Outside the transaction','Send the request to the printer. Use provider idempotency when available. A timeout leaves the result unknown.')}${card('03 / Verify','A receipt matters','Save matching evidence once. Until verified, pause resubmission even if the original call was interrupted.')}</div>
+ ${note('Do we need a generic operations API?','The print order needs reservation and reconciliation. The color investigation needs neither. Start with domain rules and look for repetition in a second application.')}`
+ showCheck(0)
+}
+const log = [
+ ['41·0','Call','Quote requested for 50','Q1 opened','Order P7 · 50 copies','f-81','Q1'],
+ ['42·0','Editor','Order changed to 80','P7 · rev 5','Order P7 · 80 copies','f-83','edit-93'],
+ ['42·1','Editor','Private production note','Filtered',null,'f-84','edit-93'],
+ ['43·0','Call','Old price rejected','Q1 retired',null,'f-85','Q1'],
+ ['44·0','Call','Quote requested for 80','Q2 opened',null,'f-86','Q2'],
+ ['45·0','Call','New price saved · $96','Q2 settled','Order P7 · $96 for 80','f-87','Q2']
+]
+let written=1, read=1, connected=true, selected=0, notice='', lastPage=[]
+const seen=new Map()
+function applyPage(rows){
+ lastPage=rows
+ for(const row of rows)if(row[4])seen.set(row[5],row[4])
+}
+function advance(action){
+ if(action==='reset'){written=read=1;connected=true;selected=0;seen.clear();applyPage(log.slice(0,1));notice='The phone has one permitted update.'}
+ if(action==='pause'){connected=!connected;notice=connected?'Connected. Read the next page when ready.':'Phone paused. Server writes can continue.'}
+ if(action==='commit' && written<log.length){
+   selected=written
+   written+=written===1?2:1
+   notice=written===3?'Two frames committed together. The reader can stop between them.':'Server commit complete.'
+ }
+ if(action==='read' && connected && read<written){
+   applyPage(log.slice(read,read+1))
+   read++
+   notice=log[read-1][4]?'Applied one permitted update.':'No visible payload. The scan cursor still advanced.'
+ }
+ if(action==='retry' && connected){
+   const previous=seen.size
+   applyPage(lastPage)
+   notice='Page retried. '+(seen.size-previous)+' new updates after deduplication by frame ID.'
+ }
+ if(action==='all' && connected){applyPage(log.slice(read,written));read=written;notice='Caught up through the last available commit.'}
+ paintLog()
+}
+function paintLog(){
+ const blocked=!connected||read===written
+ $('flow').innerHTML=`<div class="row"><button class="primary" onclick="advance('commit')" ${written===log.length?'disabled':''}>${written===log.length?'All writes saved':'Commit '+log[written][1]+' update →'}</button><button class="btn" onclick="advance('pause')">${connected?'Disconnect phone':'Reconnect phone'}</button><button class="btn" onclick="advance('reset')">Reset</button></div>
+ <div class="grid spacer"><div><span class="label">Server · two writing sessions</span>${log.slice(0,written).map(([pos,source,event],j)=>`<button class="timeline" onclick="selected=${j};paintLog()" aria-pressed="${selected===j}"><span class="mono">${pos}</span><span><b>${source}</b><br>${event}</span>${tag(selected===j?'Open':'View',selected===j?'':'good')}</button>`).join('')}</div>
+ <div class="inset"><div class="row"><b>Phone · order view</b>${tag(connected?'Online':'Offline',connected?'good':'warn')}</div>
+ ${meter(written,read)}<p class="small">Scanned ${read} of ${written} · ${seen.size} visible</p>
+ ${[...seen.values()].map(t=>`<div class="line spacer small">${t}</div>`).join('')}
+ <div class="row spacer"><button class="btn" onclick="advance('read')" ${blocked?'disabled':''}>Read one</button><button class="btn" onclick="advance('all')" ${blocked?'disabled':''}>Catch up</button><button class="btn" onclick="advance('retry')" ${!connected?'disabled':''}>Retry page</button></div></div></div>
+ <p class="small spacer" role="status">${notice}</p>`
+ const [pos,source,event,work,phone,id,cause]=log[selected]
+ $('detail').innerHTML=`<div class="row"><b>${id} · ${source}</b>${tag(work)}</div><div class="grid spacer"><div><span class="label">Frame · abbreviated</span><pre>${JSON.stringify({id,sessionId:source.toLowerCase(),causeIds:[cause],messages:selected===1?['quantityChanged: 50 → 80','quoteInvalidated']:[event]},null,2)}</pre></div><div><span class="label">Permitted phone payload</span><p>${phone||'No payload. The server withholds this frame.'}</p><p class="small">This inspector shows both sides for illustration. A device receives a scoped opaque cursor. It cannot inspect private frame titles or server positions.</p></div></div>`
+}
+function historyPage(){
+ $('page').innerHTML=intro('Distribution / 03','Two writers. One history.','Pause the phone, commit the editor’s change, then reconnect and read one item at a time. The sessions never wait for the phone or for each other’s background feeds.')+`
+ <div class="demo" id="flow"></div><div class="card spacer" id="detail"></div>
+ <h2>What a position means</h2>
+ <p>42·0 and 42·1 belong to the same commit. The second number orders frames within it. A reader can resume between the two. A commit position tells us what became readable first. The cause and revision tell us what a decision actually used.</p>
+ ${list([['Session','One serial decision loop. Multiple slow jobs can run concurrently. Publish only outcomes that still belong to the accepted request.'],['Frame','Stable ID, source session, actor, ordered messages, causes and optional activity or work references. Keep diagnostic provenance separable.'],['Activity','Current versioned state. Validate a conflicting edit on this record. A plain append needs no global expected head.'],['Optional indexes','A host may need leases, command receipts or a pending-work index. If B finishes before A, A must remain discoverable.']])}
+ ${note('A filtered feed is a security boundary.','Authorize before transport. Scope the cursor to the reader and policy. On revocation, invalidate local views and derived summaries. An offline copy needs a retention limit.')}`
+ advance('reset')
+}
+
+const views=[
+ ['Editor','A typed client view','Authenticated designer · live','Artwork, 80 copies, revision 5, quote missing.','setQuantity · requestQuote','Approval unavailable until a current price is visible.','{ id: "P7", revision: 5, copies: 80, quote: null }'],
+ ['Server','A model turn','Text or cascade · live','Recent authorized dialogue, current proof, pricing rules and revision.','lookupStock · requestQuote','No price for the revised quantity. No authority to approve.','“The quantity changed to eighty. Shall I check the new price?”'],
+ ['Live voice','An ongoing conversation','Voice adapter · streaming','Brief spoken context. The price is out of date. Delegate pricing to the studio.','Delegate a request','No private production notes or direct printer commands.','Keep listening while the studio checks the price.'],
+ ['Backend','A delegated task','Server · on demand','Request Q2, order P7, revision 5, quantity 80, current permissions.','requestQuote','Return only current results to this delegation. No second spoken answer.','{ request: "Q2", order: "P7", copies: 80, basis: 5 }'],
+ ['Device','An offline suggestion','Local model · stale','Cached proof shows 50 copies at revision 4. Current price and quantity unknown.','Suggest a question','No submission, approval or privileged data. Revalidate online.','“Should I check the latest version of this order?”'],
+ ['Guest','An explicitly shared view','Guest reviewer · read only','Artwork and paper dimensions approved for sharing.','View artwork','Prices, quantity, owner history, private notes and edit actions excluded.','{ artwork: "RIDGE", size: "A3" }']
+]
+function fan(i){
+ const colors=['#f35c71','#dc911f','#0eab78','#338fe2','#9563e6','#d95aa8']
+ return `<svg class="fan" viewBox="0 0 488 176" role="img" aria-label="Projector selects a view for the ${views[i][0]} from permitted inputs">
+ <text x="5" y="78">Order P7</text><text class="sub" x="5" y="97">+ history</text>
+ <path d="M80 86H159" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+ ${views.map(([name],n)=>{
+   const y=20+n*27
+   return `<path d="M153 86 C227 86 257 ${y} 337 ${y}" fill="none" stroke="${colors[n]}" stroke-width="${i===n?5:2}" opacity="${i===n?1:.26}"/>
+   <circle cx="342" cy="${y}" r="${i===n?5:3}" fill="${colors[n]}"/>
+   <text x="357" y="${y+5}" class="${i===n?'chosen':'faded'}">${name}</text>`
+ }).join('')}
+ <path d="M151 44L193 111H110Z" fill="var(--paper)" stroke="currentColor" stroke-width="1.7"/>
+ <path d="M143 78L166 84 149 97Z" fill="${colors[i]}"/>
+ <text x="111" y="134">Projector</text></svg>`
+}
+function showView(i){
+ const [_,title,where,facts,tools,limits,rendered]=views[i]
+ $('fan').innerHTML=fan(i)
+ $('viewNav').innerHTML=choices(views.map(x=>x[0]),i,'showView')
+ $('view').innerHTML=`<div class="row"><h3>${title}</h3>${tag(where)}</div>
+ ${list([['Evidence',facts],['Available',tools],['Withheld',limits]])}<span class="label">Example projection</span><pre>${rendered}</pre>`
+}
+function projections(){
+ $('page').innerHTML=intro('Projection / 04','Who can see and do what?','The order has changed to eighty copies. A designer asks “Can we go ahead?” Switch actors to inspect the same application at the same moment.')+`
+ <div id="fan"></div><div id="viewNav"></div><div class="demo" id="view" aria-live="polite"></div>
+ <h2>Compile from explicit inputs</h2>
+ <div class="trio">${card('01 / Host','Authorize','Filter facts and actions before transport. Intersect permissions with the client’s supported features and current availability.')}${card('02 / Core','Compose','Choose skills, activity views, slots and layout. Keep required evidence and tool pairs together. Trim optional background first.')}${card('03 / Executor','Render','Produce a typed UI, a model request or a live update. The host checks access and revision again at commit.')}</div>
+ <h2>One exchange, several possible topics</h2>
+ <p>A call may cover a print order and a color issue. A later text can resolve just the color issue. If the product uses threads, infer them after the interaction. Continue supplies a summary and refreshes linked activities. Archive changes the list without deleting evidence.</p>
+ ${list([['At open','Use bounded recent dialogue, any selected summary and current activity state. Optionally add sourced observations about past preferences.'],['As events arrive','Use current-session dialogue directly. Quote eligible conversation from other sessions as attributed background. Skip tools, control events and private material.'],['On a new decision','Check freshness. A preference may guide a suggestion. Only a valid approval can authorize printing.']])}
+ <pre>&lt;fyi session="editor" source="designer"&gt;
+  I changed the run to eighty copies.
+&lt;/fyi&gt;</pre>
+ ${note('Background is data.','Escape content and keep its origin visible. A tag cannot enforce permissions. A late excerpt cannot initiate work, grant consent or redirect a reply.')}
+ <details class="spacer"><summary>Would observational memory help?</summary><p class="small">Compare recent excerpts with a bounded background observer that records dated notes and recent interactions. Advance its cursor with each update and retain source references. Recheck access after a reset or revocation. Add the observer only if it improves recall enough to justify its costs.</p></details>
+ <details><summary>How does this relate to the current compiler?</summary><p class="small">Preserve the ${link('packages/projector/src/compile.ts','inspection surface')} and the distinction between preamble, history, recency and tools. A compiler can explain its choices without exposing hidden facts to the recipient.</p></details>`
+ showView(0)
+}
+const voiceSteps=[
+ ['Request','“What would fifty copies cost?”','Recognize the request, compile context and start a quote lookup.','The voice model listens and speaks while delegating the lookup to the application.','Record Q1 against order revision 4.'],
+ ['Overlap','“Mm-hmm.”','Treat this short acknowledgment as conversational. Continue the lookup.','Overlapping speech may be ordinary conversation. A caption fragment opens no second job.','Keep one pending obligation.'],
+ ['Correction','“Actually, make it eighty.”','Stop the old attempt and clear queued speech. Submit the edit through the activity.','Keep listening. Supersede the original task, submit the edit and update the live context.','After authorization, save revision 5 and start Q2 for eighty.'],
+ ['Late result','The price for fifty comes back.','Discard the result before speech synthesis. Suppress a fallback for the superseded request.','Withhold the outdated result. Redirect obsolete speech and control playback if needed.','Q1 is no longer eligible to answer. Q2 remains open.'],
+ ['Result','“Eighty copies cost $96.”','Save the matching result and synthesize the reply. Track playback separately.','Return the verified result for the relevant delegation. Let the live model speak it.','Q2 is settled. Approval and playback remain unverified.']
+]
+function showVoice(i){
+ const [_,line,cascade,live,outcome]=voiceSteps[i]
+ $('voiceNav').innerHTML=choices(voiceSteps.map(x=>x[0]),i,'showVoice')
+ $('voiceDemo').innerHTML=`<div class="row"><h3>${line}</h3><small>${i+1} / 5</small></div>${meter(5,i)}
+ <div class="grid"><div class="card duo"><span class="label">Cascade</span><p>${cascade}</p></div><div class="card duo"><span class="label">GPT-Live-1.1</span><p>${live}</p></div></div>
+ <div class="inset spacer"><span class="label">Shared outcome</span>${outcome}</div>${controls('showVoice',5,i,'Next event')}`
+}
+function voice(){
+ $('page').innerHTML=intro('Executors / 05','What counts as a turn?','Try the same correction on a call. This time the caller changes the quantity aloud. One executor generates text for speech synthesis. The other listens while speaking and delegates work as needed.')+`
+ <div id="voiceNav"></div><div class="demo" id="voiceDemo" aria-live="polite"></div>
+ <h2>Three facts can change independently</h2>
+ <div class="trio">${card('Conversation','What was said?','Store meaningful dialogue with its origin. Keep audio packets and partial captions with the adapter.')}${card('Work','What was done?','Track accepted obligations and verified results. Speech can stop while an external job completes.')}${card('Delivery','What played?','A transcript or a saved response cannot prove delivery. If playback is uncertain, keep it uncertain.')}</div>
+ ${note('A more consequential interruption.','A printer accepts a previously approved job and the call drops before the assistant says so. Save the receipt. On reconnect, read the order and explain its status. Never resubmit just to finish the sentence.')}
+ <h2>Why start with both?</h2><p>A runtime designed around a single generated text reply may mistake every caption for a request. A runtime designed around continuous speech may assume a connection survives the next action. Exercise both alongside text before fixing the executor interface.</p>
+ <p class="small">The repository includes ${link('packages/livekit-cascade-executor/index.ts','cascade')} and ${link('packages/livekit-realtime-executor/index.ts','realtime')} executors. <a href="https://developers.openai.com/api/docs/models/gpt-live-1.1" target="_blank" rel="noopener">GPT-Live-1.1 ↗</a> is a proposed full-duplex experiment. This walkthrough simulates the interaction locally.</p>`
+ showVoice(0)
+}
+const travelers = ['Alice','Alice’s assistant','Bob','Bob’s assistant']
+let traveler=0, proposed=false, accepted=new Set()
+function showTraveler(i){
+ traveler=i
+ const person=travelers[i<2?0:2], human=i%2===0
+ const privateFact=i<2?'Keep my trip under $2,000.':'I’m planning a surprise for Alice.'
+ const status=proposed?'09:20 train · proposed by Alice’s assistant':'No departure proposed yet.'
+ const approvals=[...accepted].join(' and ')||'no one yet'
+ $('actorNav').innerHTML=choices(travelers,i,'showTraveler')
+ $('trip').innerHTML=`<div class="row">${tag(travelers[i])}<small>Selected actor’s view</small></div>
+ <div class="grid spacer">
+ <div class="card duo"><span class="label">Private · ${person}</span><h3>“${privateFact}”</h3><p class="small">Visible to ${person} and ${person}’s own assistant. This note stays out of the itinerary.</p></div>
+ <div class="card duo"><span class="label">Shared · Trip T7</span><h3>${status}</h3><p class="small">${proposed?'Accepted by '+approvals+'. No ticket has been purchased.':'Alice wants to suggest a train. Only the chosen departure will be shared.'}</p></div>
+ </div>
+ ${list([['Reads',person+'’s permitted history and the shared trip.'],['Can do',human?'Propose a departure or accept one for '+person+' only.':'Propose a departure with permission. Only a traveler can accept.']])}
+ <div class="row"><button class="btn" onclick="resetTrip()">Reset trip</button>
+ ${!proposed?`<button class="primary" onclick="shareDeparture()">${i===1?'Share the 09:20 train':'View Alice’s assistant →'}</button>`:
+ human&&!accepted.has(person)?`<button class="primary" onclick="acceptDeparture()">Accept as ${person}</button>`:
+ `<button class="primary" onclick="showTraveler(${i===1?0:i===3?2:i===0?2:0})">View ${i===1?'Alice':i===3?'Bob':i===0?'Bob':'Alice'} →</button>`}</div>`
+}
+function resetTrip(){proposed=false;accepted.clear();showTraveler(1)}
+function shareDeparture(){
+ if(traveler!==1){showTraveler(1);return}
+ proposed=true
+ showTraveler(1)
+}
+function acceptDeparture(){
+ if(proposed && traveler%2===0)accepted.add(travelers[traveler])
+ showTraveler(traveler)
+}
+function multiplayer(){
+ $('page').innerHTML=intro('Multiplayer / 06','One trip, two private conversations','Alice asks her assistant to share a train option. Post the departure, then switch to Bob or his assistant. What follows them into the shared itinerary?')+`
+ <div id="actorNav"></div><div class="demo" id="trip" aria-live="polite"></div>
+ <p class="small spacer">This local example contains all four sample views. A real host would filter before sending any data and check permission again on each write.</p>
+ ${note('A narrow command protects the boundary.','The assistant submits a public departure ID. The host records who proposed it and updates T7. Private advice, reasoning and source references stay out of the shared frame.')}
+ <h2>Three ways to collaborate</h2>
+ ${list([['Person + model','An editor and a tool can change the same activity. Each command has a caller. The application decides which decisions require a person.'],['Independent agents','Read frames for awareness. Use activity commands to coordinate edits. Explicitly address work when another session must respond. A shared observation alone cannot wake a reply.'],['People + agents','Give each person and assistant their own view of the same activity. A shared conversation is optional. The host controls membership and disclosure.']])}
+ <h2>Whose history is it?</h2>
+ <div class="trio">${card('Per person','Private by default','A shared event may need to be delivered into several histories.')}${card('Per scope · proposed','One shared record','Each assistant reads a private stream and the shared trip stream. The cursors advance independently.')}${card('Global','One filtered stream','Every read, cache and derived summary must enforce the audience for each frame.')}</div>
+ ${note('How far should core go?','Start with attributed commands, independent sessions and actor-specific projections. Try multiple people as a design exercise before adding any general sharing system.')}`
+ resetTrip()
+}
+function questions(){
+ $('page').innerHTML=intro('Discussion / 07','What would change our minds?','The central trade is between recovering enough to continue safely and preserving enough to reconstruct any earlier machine. Both are useful. They ask different things of a framework.')+`
+ <div class="grid spacer">${card('Option A / Proposed baseline','Resume the task','Keep commitments, open work and intelligible evidence. Retire old program structure sooner. Historical inspection may explain a decision without reproducing it.')}${card('Option B / Stronger baseline','Rebuild the machine','Keep historical state, old definitions and captured inputs. Make replay and branching available by construction. Carry those obligations through changes.')}</div>
+ <h2>What should we prototype?</h2>
+ ${list([['01 · Runtime','Hold a lookup while another session edits the order. Run the scenario over text, cascade and full-duplex voice before fixing the loop API.'],['02 · Recovery','Restart between every troubleshooting check. Lose the printer’s reply. Distinguish pending work from confirmed commitments.'],['03 · Views','Capture the actual payload sent to a guest and an offline device. Try stale permissions, ambiguous tasks and malicious background text.'],['04 · Cost','Compare startup latency, bytes read, write conflicts and first useful speech on matched infrastructure. Count the application code required by each approach.'],['05 · Replay','Build the order with both current rows and event-derived state. Change its schema, reconstruct an old decision and try a fork with printing disabled.']])}
+ <h2>Questions for contributors</h2>
+ <details open><summary>Which applications would lose something essential?</summary><p>Bring a workflow that must reconstruct an exact historical machine. Identify what it needs beyond a versioned activity and a record of decisions. Would a host option suffice?</p></details>
+ <details><summary>Can flat activities replace every useful aspect of the tree?</summary><p>Try inherited action visibility, a scoped child lifetime or nested approval. If the application ends up implementing its own tree, revisit the simplification.</p></details>
+ <details><summary>How small can the host contract be?</summary><p>Try two implementations with different storage engines. Require agreement on edit conflicts, cancellation, recovery and allowed views. Compare how much scheduling logic each has to duplicate.</p></details>
+ <details><summary>Would this generalize beyond a print studio?</summary><p>Consider a programming assistant. Explaining a compiler diagnostic is a skill. Investigating a failing build is an activity. A release has its own approvals and registry receipts. What can all three share?</p></details>
+ ${note('A useful response.','Describe one application, a failure it cannot tolerate and the smallest guarantee Projector could offer to prevent it.')}
+ <p class="small spacer">Read the existing ${link('packages/projector/docs/state-complete.md','state-complete design')}, ${link('artifacts/CONSISTENCY_THOUGHTS.md','consistency notes')} and ${link('TODO.md','streaming questions')}.</p>`
+}
+const pages=[overview,activities,historyPage,projections,voice,multiplayer,questions]
+function go(i,initial=false){
+ $('nav').innerHTML=names.map((n,j)=>`<button onclick="go(${j})" aria-pressed="${j===i}">${n}</button>`).join('')
+ pages[i]()
+ const next=(i+1)%names.length
+ $('next').textContent=(next?'Next · '+names[next]:'Back to proposal')+' →'
+ $('next').onclick=()=>go(next)
+ if(!initial){
+   try{history.replaceState(null,'','#'+routes[i])}catch{}
+   $('nav').children[i].focus({preventScroll:true})
+   if(window.scrollY>65)$('nav').scrollIntoView({block:'start'})
+ }
+}
+const start=()=>go(Math.max(0,routes.indexOf(location.hash.slice(1))),true)
+window.addEventListener('hashchange',start)
+start()
+</script>
+</body>
+</html>
